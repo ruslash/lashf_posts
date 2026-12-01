@@ -146,10 +146,10 @@ const TASKS=[
  ['2026-12-20','2026-12-30','me','Образ: костюм, обувь, стрижка',0],
  ['2027-01-03','2027-01-08','me','Презентация для моего выступления',1]
 ];
-// Каждый день: 2 поста в ТГ-канал (с 1 декабря по 13 января)
+// Каждый день: 2 поста в ТГ-канал и рассылка по боту (с 1 декабря по 13 января)
 (function(){const d=new Date('2026-12-01T12:00:00'),end=new Date('2027-01-13T12:00:00');
  while(d<=end){const ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  TASKS.push([ds,ds,'mkt','📝 2 поста в ТГ-канал',0]);d.setDate(d.getDate()+1)}})();
+  TASKS.push([ds,ds,'mkt','📝 2 поста в ТГ-канал + рассылка этих постов по боту',0]);d.setDate(d.getDate()+1)}})();
 const EVENTS={'2027-01-14':'ДЕНЬ 1','2027-01-15':'ДЕНЬ 2','2027-01-16':'ДЕНЬ 3: тренинг и подкаст'};
 const KEY='lashf_todo_v2';
 let done={};try{done=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
