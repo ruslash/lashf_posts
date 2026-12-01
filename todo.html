@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ЛэшФая 2027: задачи</title>
+<style>
+:root{--bg:#faf8f5;--card:#fff;--ink:#1a1714;--mute:#8a8178;--line:#e8e2da;--gold:#b88a3e;--today:#fff4dc;--late:#c0392b;--lateBg:#fdecea;--done:#9aa39a}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{padding:16px 16px 8px}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:var(--mute);font-size:13px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;padding:8px 16px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.st b{font-size:18px;display:block}
+.st.late b{color:var(--late)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;padding:4px 16px 12px}
+.bar button{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:8px 14px;font-size:13px}
+.bar button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.wrap{overflow:auto;max-height:calc(100vh - 190px);border-top:1px solid var(--line)}
+table{border-collapse:separate;border-spacing:0;min-width:100%}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:top;padding:6px}
+thead th{position:sticky;top:0;background:var(--ink);color:#fff;z-index:2;font-size:13px;min-width:170px;text-align:left;padding:10px 8px}
+thead th small{display:block;color:#d8c6a4;font-weight:400;margin-top:2px}
+th.d{position:sticky;left:0;z-index:1;background:var(--bg);min-width:74px;width:74px;text-align:left;font-weight:600;font-size:13px}
+thead th.d{z-index:3;background:var(--ink);color:#fff}
+th.d span{display:block;color:var(--mute);font-weight:400;font-size:11px}
+tr.today td,tr.today th.d{background:var(--today)}
+tr.today th.d::after{content:"сегодня";display:inline-block;margin-top:4px;background:var(--gold);color:#fff;font-size:10px;padding:2px 6px;border-radius:8px}
+tr.past th.d{color:var(--mute)}
+.t{display:flex;gap:8px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;margin:0 0 6px;cursor:pointer;user-select:none;line-height:1.3}
+.t:last-child{margin-bottom:0}
+.t .box{flex:none;width:18px;height:18px;border:2px solid var(--gold);border-radius:5px;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
+.t.hot{border-left:4px solid var(--gold)}
+.t.late{background:var(--lateBg);border-color:#f2b8b0;border-left:4px solid var(--late)}
+.t.late .box{border-color:var(--late)}
+.t.done{opacity:.55}
+.t.done .txt{text-decoration:line-through;color:var(--done)}
+.t.done .box{background:var(--done);border-color:var(--done)}
+.t.done .box::after{content:"✓"}
+.hide-done .t.done{display:none}
+.legend{padding:10px 16px 24px;color:var(--mute);font-size:12px;line-height:1.6}
+</style></head><body>
+<header>
+<h1>ЛэшФая 2027: задачи до конференции</h1>
+<div class="sub">14-15 января 2027 · Москва · нажми на задачу, чтобы отметить её выполненной</div>
+</header>
+<div class="stats" id="stats"></div>
+<div class="bar">
+<button id="btnToday">📍 К сегодняшнему дню</button>
+<button id="btnHide">Скрыть выполненные</button>
+<button id="btnReset">Сбросить отметки</button>
+</div>
+<div class="wrap" id="wrap"><table id="tbl"></table></div>
+<div class="legend">🔥 золотая полоска: срочная задача · 🟥 красная: дата прошла, а задача не сделана · отметки сохраняются в этом браузере на этом устройстве</div>
+<script>
+// Колонки доски
+const COLS=[
+ ['part','👥 Участники','продажи и заявки'],
+ ['spk','🎤 Спикеры','подготовка выступлений'],
+ ['spons','🤝 Спонсоры','партнёры и подарки'],
+ ['cont','📱 Контент','посты, эфиры, рассылки'],
+ ['place','🏛 Площадка','Калибр и логистика']
+];
+// Задачи: [дата, колонка, текст, срочно(1/0)]
+const TASKS=[
+ ['2026-12-01','part','Разослать по заявкам «Зачем к нам едут» и «ЛэшФая это тренинг»',1],
+ ['2026-12-01','cont','Выложить анонс подкаста (пост 20)',1],
+ ['2026-12-01','spons','Отправить КП новым спонсорам',0],
+ ['2026-12-02','cont','Отдать Александре Валуевой сертификаты 2000 ₽ и текст к ним',1],
+ ['2026-12-02','spk','Собрать финальный список спикеров и все ссылки на Инстаграм',1],
+ ['2026-12-02','part','Прозвонить тёплые заявки',1],
+ ['2026-12-03','part','Догоняющее сообщение тем, кто не ответил',0],
+ ['2026-12-03','spons','Напомнить спонсорам, которые молчат после КП',0],
+ ['2026-12-03','place','Калибр: подтвердить тайминг и техрайдер',0],
+ ['2026-12-04','spk','Получить от всех спикеров темы и названия выступлений',1],
+ ['2026-12-04','cont','Пост с отзывами участниц',0],
+ ['2026-12-05','part','Посчитать продажи билетов за неделю',0],
+ ['2026-12-07','spons','Подписать договоры со спонсорами',1],
+ ['2026-12-08','part','Анонс повышения цены',1],
+ ['2026-12-09','spk','Созвоны по подготовке выступлений',0],
+ ['2026-12-10','place','Забронировать фотографа и видеографа',1],
+ ['2026-12-10','part','Дожать VIP-заявки',0],
+ ['2026-12-11','cont','Запустить рилс по блогерской программе',0],
+ ['2026-12-12','place','Декор, фотозона, красная дорожка',0],
+ ['2026-12-14','spons','Получить логотипы и материалы спонсоров',0],
+ ['2026-12-15','part','Повысить цену билетов',1],
+ ['2026-12-16','spk','Получить черновики презентаций',0],
+ ['2026-12-17','place','Печать: бейджи, баннеры, сертификаты',0],
+ ['2026-12-18','cont','Прямой эфир',0],
+ ['2026-12-20','part','Рассылка «осталось N мест»',0],
+ ['2026-12-21','spons','Подарки и призы для участниц',0],
+ ['2026-12-22','place','Кофе-брейки и кейтеринг',0],
+ ['2026-12-23','spk','Обратная связь по презентациям',0],
+ ['2026-12-25','part','Новогоднее поздравление и последний шанс до праздников',1],
+ ['2026-12-28','cont','Пост: итоги года и поздравление',0],
+ ['2027-01-05','cont','Старт обратного отсчёта: 10 дней',0],
+ ['2027-01-06','place','Гостиница для спикеров',1],
+ ['2027-01-08','part','Чат участниц: инструкции и дресс-код',0],
+ ['2027-01-09','spk','Финальные презентации от всех спикеров',1],
+ ['2027-01-10','spons','Упаковать подарки участницам (аромасаше)',0],
+ ['2027-01-11','spk','Тайминг программы по минутам',1],
+ ['2027-01-12','part','Финальная рассылка: адрес, тайминг, что взять',1],
+ ['2027-01-12','spons','План расстановки стендов спонсоров',0],
+ ['2027-01-13','part','Списки на регистрацию и бейджи',1],
+ ['2027-01-13','spk','Расписание записи подкаста со спикерами',0],
+ ['2027-01-13','place','Монтаж площадки',1],
+ ['2027-01-14','cont','Контент-план съёмки дня 1',1],
+ ['2027-01-14','place','🔥 ДЕНЬ 1 ЛэшФая',1],
+ ['2027-01-15','place','🔥 ДЕНЬ 2 ЛэшФая',1]
+];
+const KEY='lashf_todo_v1';
+let done={};try{done=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}}
+const id=t=>t[0]+'|'+t[1]+'|'+t[2];
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date();const TODAY=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
+const MON=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const WD=['вс','пн','вт','ср','чт','пт','сб'];
+function render(){
+ const dates=[...new Set(TASKS.map(t=>t[0]).concat([TODAY]))].sort();
+ let h='<thead><tr><th class="d">Дата</th>';
+ COLS.forEach(c=>{const all=TASKS.filter(t=>t[1]==c[0]);const d=all.filter(t=>done[id(t)]).length;h+=`<th>${c[1]}<small>${c[2]} · ${d}/${all.length}</small></th>`});
+ h+='</tr></thead><tbody>';
+ let late=0,today=0,todayLeft=0,total=TASKS.length,dn=0;
+ dates.forEach(ds=>{
+  const dt=new Date(ds+'T12:00:00');
+  const cls=ds==TODAY?'today':(ds<TODAY?'past':'');
+  h+=`<tr class="${cls}" data-d="${ds}"><th class="d">${dt.getDate()} ${MON[dt.getMonth()]}<span>${WD[dt.getDay()]}</span></th>`;
+  COLS.forEach(c=>{
+   h+='<td>';
+   TASKS.filter(t=>t[0]==ds&&t[1]==c[0]).sort((a,b)=>b[3]-a[3]).forEach(t=>{
+    const k=id(t),isD=!!done[k],isL=!isD&&ds<TODAY;
+    if(isD)dn++;if(isL)late++;if(ds==TODAY){today++;if(!isD)todayLeft++}
+    h+=`<div class="t${t[3]?' hot':''}${isL?' late':''}${isD?' done':''}" data-k="${encodeURIComponent(k)}"><span class="box"></span><span class="txt">${t[2]}</span></div>`;
+   });
+   h+='</td>';
+  });
+  h+='</tr>';
+ });
+ document.getElementById('tbl').innerHTML=h+'</tbody>';
+ const days=Math.ceil((new Date('2027-01-14T00:00:00')-new Date(TODAY+'T00:00:00'))/864e5);
+ document.getElementById('stats').innerHTML=
+  `<div class="st"><b>${days>0?days:0}</b>дней до ЛэшФая</div>`+
+  `<div class="st"><b>${todayLeft} из ${today}</b>осталось на сегодня</div>`+
+  `<div class="st late"><b>${late}</b>просрочено</div>`+
+  `<div class="st"><b>${dn}/${total}</b>выполнено</div>`;
+}
+document.getElementById('tbl').addEventListener('click',e=>{
+ const el=e.target.closest('.t');if(!el)return;
+ const k=decodeURIComponent(el.dataset.k);
+ if(done[k])delete done[k];else done[k]=1;save();
+ const y=document.getElementById('wrap').scrollTop,x=document.getElementById('wrap').scrollLeft;
+ render();const w=document.getElementById('wrap');w.scrollTop=y;w.scrollLeft=x;
+});
+function toToday(){const r=document.querySelector('tr.today');const w=document.getElementById('wrap');if(r)w.scrollTop=r.offsetTop-w.querySelector('thead').offsetHeight}
+document.getElementById('btnToday').onclick=toToday;
+document.getElementById('btnHide').onclick=function(){document.body.classList.toggle('hide-done');this.classList.toggle('on')};
+document.getElementById('btnReset').onclick=()=>{if(confirm('Снять все отметки?')){done={};save();render()}};
+render();toToday();
+</script>
+</body></html>
