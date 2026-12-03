@@ -6,8 +6,10 @@ import html, re
 src = open('posts.md', encoding='utf-8').read()
 blocks = [b for b in re.split(r'^=== ', src, flags=re.M) if b.strip()]
 
-def fmt(s):
+def fmt(s, raw=False):
     s = html.escape(s, quote=False)
+    if raw:
+        return re.sub(r'(?<!["=>])(https?://[^\s<]+)', r'<a href="\1">\1</a>', s)
     s = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', s)
     s = re.sub(r'(?<![\w/])_(.+?)_(?![\w])', r'<i>\1</i>', s)
     s = re.sub(r'\[(.+?)\]\((https?://[^)\s]+)\)', r'<a href="\2">\1</a>', s)
@@ -18,7 +20,8 @@ cards = []
 for i, b in enumerate(reversed(blocks)):  # новые сверху
     title, _, body = b.partition('\n')
     paras = [p.strip('\n') for p in body.strip().split('\n\n')]
-    inner = '<br><br>'.join(fmt(p).replace('\n', '<br>') for p in paras)
+    raw = 'whatsapp' in title.lower()  # для WhatsApp оставляем *звёздочки* и _подчёркивания_ как есть
+    inner = '<br><br>'.join(fmt(p, raw).replace('\n', '<br>') for p in paras)
     cards.append(f'<div class="lbl">{html.escape(title.strip())}</div>'
                  f'<button class="cp" onclick="cp(this)">📋 Скопировать пост</button>'
                  f'<div class="post">{inner}</div>')
