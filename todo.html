@@ -38,20 +38,43 @@ tr.past th.d{color:var(--mute)}
 .t.done .box::after{content:"✓"}
 .hide-done .t.done{display:none}
 .tag{display:inline-block;margin-left:6px;font-size:11px;color:var(--mute);background:#f3eee6;border-radius:6px;padding:1px 6px;white-space:nowrap}.tag.fire{background:var(--gold);color:#fff}tr.nodate th.d,tr.nodate td{background:#f1ede7}.ev{display:block;font-style:normal;margin-top:4px;background:var(--late);color:#fff;font-size:10px;padding:2px 6px;border-radius:8px;width:max-content}.legend{padding:10px 16px 24px;color:var(--mute);font-size:12px;line-height:1.6}
+.views{display:flex;gap:6px;padding:4px 16px 8px;flex-wrap:wrap}
+.views button{flex:1;min-width:100px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px;font-size:14px;font-weight:600}
+.views button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.st{cursor:pointer}
+#list{padding:4px 16px 24px;max-width:720px}
+.lh{font-size:17px;font-weight:700;margin:6px 0 4px}
+.lsub{color:var(--mute);font-size:13px;margin:0 0 12px}
+.grp{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:16px 0 8px}
+.li{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 8px;cursor:pointer;user-select:none}
+.li .box{flex:none;width:22px;height:22px;border:2px solid var(--gold);border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.li .tx{flex:1;line-height:1.35;font-size:15px}
+.li .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{font-size:11px;border-radius:8px;padding:2px 8px;background:#f3eee6;color:#5a5048;white-space:nowrap}
+.p0{background:var(--late);color:#fff}.p1{background:#e67e22;color:#fff}.p2{background:var(--gold);color:#fff}.p3{background:#e3efe3;color:#3d6b3d}
+.li.late{border-left:4px solid var(--late);background:var(--lateBg)}
+.li.d0{opacity:.5}.li.d0 .tx{text-decoration:line-through}.li.d0 .box{background:var(--done);border-color:var(--done)}.li.d0 .box::after{content:"✓"}
+.hide-done .li.d0{display:none}
+.empty{color:var(--mute);padding:20px 0}
+.num{flex:none;width:22px;font-weight:700;color:var(--gold);font-size:15px;padding-top:2px;text-align:right}
+.h{flex:none;font-size:24px;line-height:1;color:var(--mute);padding:2px 4px 8px 10px;touch-action:none;cursor:grab}
+.li.drag{box-shadow:0 8px 24px rgba(0,0,0,.18);transform:scale(1.02);border-color:var(--gold);z-index:5;position:relative}
+th.d.click{cursor:pointer}
 </style></head><body>
 <header>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px"><a href="index.html" style="border:1px solid var(--line);border-radius:20px;padding:7px 14px;text-decoration:none;background:var(--card);color:var(--ink);font-size:14px">📝 Посты</a><a href="program.html" style="border:1px solid var(--line);border-radius:20px;padding:7px 14px;text-decoration:none;background:var(--card);color:var(--ink);font-size:14px">🗓 Программа</a><a href="todo.html" style="border:1px solid var(--ink);border-radius:20px;padding:7px 14px;text-decoration:none;background:var(--ink);color:#fff;font-size:14px">✅ Задачи</a></div>
 <h1>ЛэшФая 2027: задачи до конференции</h1>
 <div class="sub">14-15 января 2027 · Москва · нажми на задачу, чтобы отметить её выполненной</div>
 </header>
+<div class="views"><button id="vToday" class="on">📋 Сегодня</button><button id="vLate">🔴 Просрочено</button><button id="vBoard">🗂 Доска по дням</button></div>
 <div class="stats" id="stats"></div>
 <div class="bar">
-<button id="btnToday">📍 К сегодняшнему дню</button>
 <button id="btnHide">Скрыть выполненные</button>
 <button id="btnReset">Сбросить отметки</button>
 </div>
-<div class="wrap" id="wrap"><table id="tbl"></table></div>
-<div class="legend">задача стоит в дне, когда её нужно начать · «до …»: крайний срок · золотая полоска: срочно · золотой ярлык: срок сегодня или завтра · 🟥 красная: срок прошёл, а задача не сделана · отметки сохраняются в этом браузере на этом устройстве</div>
+<div id="list"></div>
+<div class="wrap" id="wrap" hidden><table id="tbl"></table></div>
+<div class="legend">на доске нажми на дату слева, чтобы открыть дела этого дня списком · задача стоит в дне, когда её нужно начать · «до …»: крайний срок · золотая полоска: срочно · золотой ярлык: срок сегодня или завтра · 🟥 красная: срок прошёл, а задача не сделана · отметки сохраняются в этом браузере на этом устройстве</div>
 <script>
 // Колонки доски
 const COLS=[
@@ -181,7 +204,7 @@ function render(){
   if(!ds){cls='nodate';label='Без даты<span>уточнить срок</span>'}
   else{const dt=new Date(ds+'T12:00:00');cls=ds==TODAY?'today':(ds<TODAY?'past':'');
    label=`${dt.getDate()} ${MON[dt.getMonth()]}<span>${WD[dt.getDay()]}</span>`+(EVENTS[ds]?`<em class="ev">${EVENTS[ds]}</em>`:'')}
-  h+=`<tr class="${cls}" data-d="${ds}"><th class="d">${label}</th>`;
+  h+=`<tr class="${cls}" data-d="${ds}"><th class="d${ds?" click":""}" data-day="${ds}">${label}</th>`;
   COLS.forEach(c=>{
    h+='<td>';
    TASKS.filter(t=>t[0]==ds&&t[2]==c[0]).sort((a,b)=>(isDone(a)-isDone(b))||(b[4]-a[4])||(a[1]<b[1]?-1:1)).forEach(t=>{
@@ -201,21 +224,63 @@ function render(){
  const days=Math.ceil((new Date('2027-01-14T00:00:00')-new Date(TODAY+'T00:00:00'))/864e5);
  document.getElementById('stats').innerHTML=
   `<div class="st"><b>${days>0?days:0}</b>дней до ЛэшФая</div>`+
-  `<div class="st"><b>${todayLeft} из ${today}</b>в работе сейчас</div>`+
-  `<div class="st late"><b>${late}</b>просрочено</div>`+
+  `<div class="st" data-v="today"><b>${todayLeft} из ${today}</b>в работе сегодня</div>`+
+  `<div class="st late" data-v="late"><b>${late}</b>просрочено</div>`+
   `<div class="st"><b>${dn}/${total}</b>выполнено</div>`;
 }
+let VIEW={t:'today'};
+const CAT=Object.fromEntries(COLS.map(c=>[c[0],c[1]]));
+function addDays(ds,n){const d=new Date(ds+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+const OKEY='lashf_todo_order';let ORDER=[];try{ORDER=JSON.parse(localStorage.getItem(OKEY)||'[]')}catch(e){}
+function saveOrder(){try{localStorage.setItem(OKEY,JSON.stringify(ORDER))}catch(e){}}
+function rank(t){const i=ORDER.indexOf(id(t));return i<0?1e6+(t[1]&&t[1]<TODAY?0:1)*1e5:i}
+function item(t,n){const dn=isDone(t),late=!dn&&t[1]&&t[1]<TODAY;const dl=t[1]?(t[1]==TODAY?'срок сегодня':(t[1]<TODAY?'срок был '+fmt(t[1]):'до '+fmt(t[1]))):'без срока';
+ return `<div class="li${late?' late':''}${dn?' d0':''}" data-k="${encodeURIComponent(id(t))}">${dn?'':`<span class="num">${n}</span>`}<span class="box"></span><div class="tx">${t[3]}<div class="meta">${late?'<span class="chip p0">🔴 Просрочено</span>':''}${t[4]&&!dn?'<span class="chip p1">🔥 срочно</span>':''}<span class="chip">${CAT[t[2]]||''}</span><span class="chip">${dl}</span></div></div>${dn?'':'<span class="h" title="Перетащи">≡</span>'}</div>`}
+function groups(arr){const u=arr.filter(t=>!isDone(t)).sort((a,b)=>rank(a)-rank(b)||((a[1]||'9')<(b[1]||'9')?-1:1));
+ let h=u.length?`<div class="grp">По порядку важности · ${u.length}</div><div id="sortable">`+u.map((t,i)=>item(t,i+1)).join('')+'</div>':'<div class="empty">Задач нет 🎉</div>';
+ const d=arr.filter(isDone);if(d.length)h+=`<div class="grp">✅ Выполнено · ${d.length}</div>`+d.map(t=>item(t,0)).join('');return h}
+function renderList(){const L=document.getElementById('list');let arr,title,sub;
+ if(VIEW.t=='late'){arr=TASKS.filter(t=>!isDone(t)&&t[1]&&t[1]<TODAY);title='🔴 Просроченные задачи';sub='Срок уже прошёл, а галочки нет. Они же показываются и в «Сегодня».'}
+ else{const d=VIEW.t=='day'?VIEW.d:TODAY;
+  arr=TASKS.filter(t=>t[0]&&(d>=TODAY?(t[0]<=d&&t[1]>=d):t[0]==d));
+  if(d==TODAY)arr=arr.concat(TASKS.filter(t=>!isDone(t)&&t[1]&&t[1]<TODAY&&!arr.includes(t)));
+  title=(d==TODAY?'📋 Сегодня, ':'📅 ')+fmt(d)+', '+WD[new Date(d+'T12:00:00').getDay()];
+  sub=d==TODAY?'Все дела на сегодня, включая просроченные.':'Дела, которые идут в этот день.'}
+ L.innerHTML=`<div class="lh">${title}</div><div class="lsub">${sub} Тяни за ≡, чтобы расставить по важности. Нажми на задачу, чтобы отметить.</div>`+groups(arr)}
+// перетаскивание пальцем
+let drag=null;
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('.h');if(!h)return;e.preventDefault();
+ const li=h.closest('.li');drag={li,y0:e.clientY};li.classList.add('drag');h.setPointerCapture(e.pointerId)});
+document.addEventListener('pointermove',e=>{if(!drag)return;e.preventDefault();const box=document.getElementById('sortable');
+ const items=[...box.querySelectorAll('.li')].filter(x=>x!==drag.li);let placed=false;
+ for(const it of items){const r=it.getBoundingClientRect();if(e.clientY<r.top+r.height/2){box.insertBefore(drag.li,it);placed=true;break}}
+ if(!placed)box.appendChild(drag.li);
+ if(e.clientY<60)window.scrollBy(0,-12);if(e.clientY>innerHeight-60)window.scrollBy(0,12)});
+function endDrag(){if(!drag)return;drag.li.classList.remove('drag');
+ const vis=[...document.querySelectorAll('#sortable .li')].map(x=>decodeURIComponent(x.dataset.k));
+ const rest=ORDER.filter(k=>!vis.includes(k));
+ // вставляем видимые на место первого из них в общем порядке
+ let pos=Math.min(...vis.map(k=>{const i=ORDER.indexOf(k);return i<0?ORDER.length:i}));pos=Math.min(pos,rest.length);
+ ORDER=rest.slice(0,pos).concat(vis,rest.slice(pos));saveOrder();drag=null;renderList()}
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
+function show(v){VIEW=v;const board=v.t=='board';document.getElementById('wrap').hidden=!board;document.getElementById('list').hidden=board;
+ ['vToday','vLate','vBoard'].forEach(b=>document.getElementById(b).classList.remove('on'));
+ document.getElementById(v.t=='late'?'vLate':board?'vBoard':'vToday').classList.toggle('on',v.t!='day'||false);
+ render();if(!board)renderList();else toToday();window.scrollTo(0,0)}
+function toggle(el){const k=decodeURIComponent(el.dataset.k);const t=TASKS.find(x=>id(x)==k);done[k]=isDone(t)?0:1;save()}
 document.getElementById('tbl').addEventListener('click',e=>{
- const el=e.target.closest('.t');if(!el)return;
- const k=decodeURIComponent(el.dataset.k);
- const t=TASKS.find(x=>id(x)==k);done[k]=isDone(t)?0:1;save();
- const y=document.getElementById('wrap').scrollTop,x=document.getElementById('wrap').scrollLeft;
- render();const w=document.getElementById('wrap');w.scrollTop=y;w.scrollLeft=x;
+ const th=e.target.closest('th[data-day]');if(th&&th.dataset.day){show({t:'day',d:th.dataset.day});return}
+ const el=e.target.closest('.t');if(!el)return;toggle(el);
+ const w=document.getElementById('wrap'),y=w.scrollTop,x=w.scrollLeft;render();w.scrollTop=y;w.scrollLeft=x;
 });
+document.getElementById('list').addEventListener('click',e=>{if(e.target.closest('.h'))return;const el=e.target.closest('.li');if(!el)return;toggle(el);render();renderList()});
+document.getElementById('stats').addEventListener('click',e=>{const st=e.target.closest('.st[data-v]');if(st)show({t:st.dataset.v})});
 function toToday(){const r=document.querySelector('tr.today');const w=document.getElementById('wrap');if(r)w.scrollTop=r.offsetTop-w.querySelector('thead').offsetHeight}
-document.getElementById('btnToday').onclick=toToday;
+document.getElementById('vToday').onclick=()=>show({t:'today'});
+document.getElementById('vLate').onclick=()=>show({t:'late'});
+document.getElementById('vBoard').onclick=()=>show({t:'board'});
 document.getElementById('btnHide').onclick=function(){document.body.classList.toggle('hide-done');this.classList.toggle('on')};
-document.getElementById('btnReset').onclick=()=>{if(confirm('Снять все отметки?')){done={};save();render()}};
-render();toToday();
+document.getElementById('btnReset').onclick=()=>{if(confirm('Снять все отметки?')){done={};save();show(VIEW)}};
+show({t:'today'});
 </script>
 </body></html>
