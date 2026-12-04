@@ -36,6 +36,7 @@ h1{{font-size:22px}}.post{{border:1px solid #ddd;border-radius:12px;padding:16px
 .cp{{display:block;width:100%;padding:14px;margin:0 0 10px;border:0;border-radius:10px;background:#111;color:#fff;font-size:16px;font-weight:600}}
 .cp.ok{{background:#2e7d32}}a{{color:#111}}
 </style></head><body>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px"><a href="index.html" style="border:1px solid #111;border-radius:20px;padding:7px 14px;text-decoration:none;background:#111;color:#fff;font-size:14px">📝 Посты</a><a href="program.html" style="border:1px solid #ccc;border-radius:20px;padding:7px 14px;text-decoration:none;font-size:14px">🗓 Программа</a><a href="todo.html" style="border:1px solid #ccc;border-radius:20px;padding:7px 14px;text-decoration:none;font-size:14px">✅ Задачи</a></div>
 <h1>Посты канала «ЛэшФая 2027 Москва»</h1>
 <p style="color:#888;font-size:14px">Новые посты сверху. Кнопка копирует пост с абзацами, жирным и курсивом.</p>
 {"".join(cards)}
