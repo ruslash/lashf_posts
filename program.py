@@ -164,7 +164,7 @@ h1{{color:var(--gold);font-size:28px;margin:8px 0 4px}}
 .brk .tm,.lunch .tm{{color:var(--ink)}}
 @media(max-width:420px){{.stats{{grid-template-columns:repeat(2,1fr)}}.row{{grid-template-columns:52px 1fr;}}.d{{grid-column:2;justify-self:start}}}}
 </style></head><body><div class="wrap">
-<div class="nav"><a href="index.html">📝 Посты</a><a class="on" href="program.html">🗓 Программа</a><a href="todo.html">✅ Задачи</a></div>
+<div class="nav"><a href="index.html">📝 Посты</a><a class="on" href="program.html">🗓 Программа</a><a href="todo.html">✅ Задачи</a><a href="finance.html">💰 Финансы</a></div>
 <h1>Программа ЛэшФая 2027</h1>
 <p class="sub">Москва, Технопарк «Калибр»</p>
 <div class="tabs">{tabs}</div>
